@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore AI — Intelligent Healthcare</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --blue-50: #E6F1FB; --blue-400: #378ADD; --blue-600: #185FA5; --blue-800: #0C447C;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-600: #5F5E5A; --gray-800: #444441;
+    --amber-50: #FAEEDA; --amber-400: #BA7517; --amber-800: #633806;
+    --coral-50: #FAECE7; --coral-400: #D85A30; --coral-800: #712B13;
+    --white: #FFFFFF; --dark: #0a1628; --mid: #1a2d4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: #e8edf5; overflow-x: hidden; }
+  h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 3rem; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,22,40,0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(29,158,117,0.15);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo .dot { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #1D9E75, #378ADD); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: white; }
+  .nav-logo span { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: white; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { color: rgba(232,237,245,0.7); text-decoration: none; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: #1D9E75; }
+  .nav-cta { background: linear-gradient(135deg, #1D9E75, #0F6E56); color: white; border: none; padding: 0.6rem 1.4rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; font-family: 'DM Sans', sans-serif; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; padding-top: 72px; }
+  .page.active { display: block; animation: fadeUp 0.5s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== PAGE 1: HOME ===== */
+  .hero {
+    min-height: calc(100vh - 72px); display: flex; align-items: center;
+    padding: 4rem 3rem; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(29,158,117,0.12) 0%, transparent 70%);
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -100px; left: 30%;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(55,138,221,0.08) 0%, transparent 70%);
+  }
+  .hero-content { flex: 1; max-width: 580px; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(29,158,117,0.1); border: 1px solid rgba(29,158,117,0.3); border-radius: 50px; padding: 0.4rem 1rem; font-size: 0.78rem; color: #1D9E75; font-weight: 600; margin-bottom: 1.5rem; letter-spacing: 0.5px; }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .hero h1 { font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: 1.15; color: white; margin-bottom: 1.2rem; }
+  .hero h1 em { font-style: italic; color: #1D9E75; }
+  .hero p { font-size: 1.05rem; color: rgba(232,237,245,0.65); line-height: 1.75; max-width: 480px; margin-bottom: 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg, #1D9E75, #0F6E56); color: white; border: none; padding: 0.85rem 2rem; border-radius: 50px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(29,158,117,0.35); }
+  .btn-outline { background: transparent; color: white; border: 1px solid rgba(232,237,245,0.25); padding: 0.85rem 2rem; border-radius: 50px; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s, background 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-outline:hover { border-color: rgba(29,158,117,0.5); background: rgba(29,158,117,0.06); }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 3.5rem; }
+  .stat { border-left: 2px solid rgba(29,158,117,0.4); padding-left: 1rem; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: white; font-weight: 600; }
+  .stat-label { font-size: 0.8rem; color: rgba(232,237,245,0.5); font-weight: 400; margin-top: 2px; }
+
+  .hero-visual { flex: 1; display: flex; justify-content: flex-end; align-items: center; z-index: 1; padding-left: 2rem; }
+  .ai-card {
+    background: rgba(26,45,74,0.8); border: 1px solid rgba(29,158,117,0.2);
+    border-radius: 24px; padding: 1.5rem; width: 340px; backdrop-filter: blur(20px);
+    position: relative;
+  }
+  .ai-card::before { content: ''; position: absolute; inset: -1px; border-radius: 24px; background: linear-gradient(135deg, rgba(29,158,117,0.3), transparent, rgba(55,138,221,0.2)); z-index: -1; }
+  .ai-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .ai-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1D9E75, #378ADD); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .ai-name { font-size: 0.85rem; font-weight: 600; color: white; }
+  .ai-status { font-size: 0.72rem; color: #1D9E75; }
+  .chat-bubble { background: rgba(255,255,255,0.05); border-radius: 14px 14px 14px 4px; padding: 0.9rem 1rem; font-size: 0.85rem; color: rgba(232,237,245,0.85); line-height: 1.6; margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.06); }
+  .chat-bubble.user { background: rgba(29,158,117,0.15); border-radius: 14px 14px 4px 14px; border-color: rgba(29,158,117,0.2); text-align: right; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 0.5rem 1rem; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; animation: bounce 1.4s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.5;} 40%{transform:scale(1);opacity:1;} }
+  .vital-row { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .vital { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 0.7rem; text-align: center; }
+  .vital-val { font-size: 1rem; font-weight: 600; color: white; }
+  .vital-lbl { font-size: 0.68rem; color: rgba(232,237,245,0.45); margin-top: 2px; }
+
+  /* FEATURES SECTION */
+  .section { padding: 6rem 3rem; }
+  .section-tag { font-size: 0.78rem; font-weight: 600; color: #1D9E75; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .section h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); color: white; line-height: 1.25; margin-bottom: 1rem; }
+  .section-sub { color: rgba(232,237,245,0.55); max-width: 540px; line-height: 1.7; margin-bottom: 3rem; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+  .feature-card {
+    background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 1.75rem; transition: transform 0.3s, border-color 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: rgba(29,158,117,0.3); }
+  .feature-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1rem; }
+  .feature-card h3 { font-size: 1.05rem; color: white; margin-bottom: 0.5rem; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+  .feature-card p { font-size: 0.88rem; color: rgba(232,237,245,0.55); line-height: 1.65; }
+
+  /* ===== PAGE 2: AI ASSISTANT ===== */
+  .ai-page { padding: 5rem 3rem; max-width: 900px; margin: 0 auto; }
+  .ai-page h2 { font-size: 2.2rem; color: white; margin-bottom: 0.5rem; }
+  .ai-page .subtitle { color: rgba(232,237,245,0.55); margin-bottom: 2.5rem; font-size: 0.95rem; }
+  .chat-container {
+    background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; height: 520px;
+  }
+  .chat-topbar { padding: 1.1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 12px; background: rgba(26,45,74,0.8); }
+  .chat-topbar .ai-dot { width: 10px; height: 10px; border-radius: 50%; background: #1D9E75; animation: pulse 2s infinite; }
+  .chat-topbar-info h3 { font-size: 0.92rem; color: white; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+  .chat-topbar-info p { font-size: 0.75rem; color: rgba(232,237,245,0.45); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(29,158,117,0.3); border-radius: 4px; }
+  .msg { max-width: 78%; display: flex; flex-direction: column; gap: 4px; }
+  .msg.ai { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .msg-bubble { padding: 0.85rem 1.1rem; border-radius: 16px; font-size: 0.88rem; line-height: 1.6; }
+  .msg.ai .msg-bubble { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(232,237,245,0.9); border-radius: 4px 16px 16px 16px; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, rgba(29,158,117,0.3), rgba(15,110,86,0.3)); border: 1px solid rgba(29,158,117,0.25); color: rgba(232,237,245,0.95); border-radius: 16px 4px 16px 16px; }
+  .msg-time { font-size: 0.7rem; color: rgba(232,237,245,0.3); padding: 0 4px; }
+  .msg.user .msg-time { text-align: right; }
+  .chat-input-area { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(10,22,40,0.5); display: flex; gap: 0.75rem; align-items: flex-end; }
+  .chat-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.75rem 1rem; color: white; font-size: 0.9rem; resize: none; outline: none; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s; min-height: 44px; max-height: 120px; }
+  .chat-input:focus { border-color: rgba(29,158,117,0.4); }
+  .chat-input::placeholder { color: rgba(232,237,245,0.3); }
+  .send-btn { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #1D9E75, #0F6E56); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; flex-shrink: 0; }
+  .send-btn:hover { transform: scale(1.05); }
+  .send-btn svg { width: 18px; height: 18px; fill: white; }
+  .quick-prompts { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .quick-btn { background: rgba(26,45,74,0.6); border: 1px solid rgba(29,158,117,0.2); color: rgba(232,237,245,0.75); padding: 0.45rem 1rem; border-radius: 50px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .quick-btn:hover { border-color: rgba(29,158,117,0.5); color: #1D9E75; }
+  .ai-capabilities { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 2rem; }
+  .cap-card { background: rgba(26,45,74,0.4); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.25rem; text-align: center; }
+  .cap-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .cap-card h4 { font-size: 0.85rem; color: white; font-family: 'DM Sans', sans-serif; font-weight: 600; margin-bottom: 0.3rem; }
+  .cap-card p { font-size: 0.76rem; color: rgba(232,237,245,0.45); line-height: 1.5; }
+
+  /* ===== PAGE 3: DOCTORS ===== */
+  .doctors-page { padding: 5rem 3rem; }
+  .doctors-page h2 { font-size: 2.2rem; color: white; margin-bottom: 0.5rem; }
+  .page-filter { display: flex; gap: 0.75rem; margin: 2rem 0; flex-wrap: wrap; }
+  .filter-btn { background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.1); color: rgba(232,237,245,0.65); padding: 0.5rem 1.2rem; border-radius: 50px; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .filter-btn.active, .filter-btn:hover { background: rgba(29,158,117,0.15); border-color: rgba(29,158,117,0.4); color: #1D9E75; }
+  .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .doctor-card {
+    background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 1.5rem; transition: transform 0.3s, border-color 0.3s; cursor: pointer;
+  }
+  .doctor-card:hover { transform: translateY(-4px); border-color: rgba(29,158,117,0.3); }
+  .doctor-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; border: 3px solid rgba(29,158,117,0.3); display: flex; align-items: center; justify-content: center; font-size: 2rem; background: rgba(29,158,117,0.1); }
+  .doctor-name { font-size: 1rem; font-weight: 600; color: white; margin-bottom: 2px; }
+  .doctor-spec { font-size: 0.8rem; color: #1D9E75; font-weight: 500; margin-bottom: 0.75rem; }
+  .doctor-rating { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: #BA7517; margin-bottom: 0.6rem; }
+  .doctor-info { font-size: 0.8rem; color: rgba(232,237,245,0.5); line-height: 1.5; margin-bottom: 1rem; }
+  .doctor-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .dtag { background: rgba(29,158,117,0.1); border: 1px solid rgba(29,158,117,0.2); color: rgba(232,237,245,0.7); padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.71rem; }
+  .book-btn { width: 100%; background: rgba(29,158,117,0.15); border: 1px solid rgba(29,158,117,0.3); color: #1D9E75; padding: 0.6rem; border-radius: 10px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .book-btn:hover { background: rgba(29,158,117,0.25); }
+
+  /* ===== PAGE 4: APPOINTMENTS ===== */
+  .appt-page { padding: 5rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto; }
+  @media(max-width:768px){ .appt-page{grid-template-columns:1fr;} }
+  .appt-page h2 { font-size: 2.2rem; color: white; margin-bottom: 0.5rem; grid-column: 1/-1; }
+  .form-card { background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.07); border-radius: 24px; padding: 2rem; }
+  .form-card h3 { font-size: 1.15rem; color: white; margin-bottom: 0.3rem; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+  .form-card .fc-sub { font-size: 0.82rem; color: rgba(232,237,245,0.45); margin-bottom: 1.75rem; }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label { display: block; font-size: 0.82rem; color: rgba(232,237,245,0.6); font-weight: 500; margin-bottom: 0.4rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 0.7rem 1rem; color: white; font-size: 0.88rem;
+    outline: none; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: rgba(29,158,117,0.4); }
+  .form-group select option { background: #1a2d4a; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .time-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .time-slot { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.5rem; text-align: center; font-size: 0.78rem; color: rgba(232,237,245,0.65); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .time-slot:hover { border-color: rgba(29,158,117,0.4); color: #1D9E75; }
+  .time-slot.selected { background: rgba(29,158,117,0.15); border-color: rgba(29,158,117,0.5); color: #1D9E75; font-weight: 600; }
+  .time-slot.unavail { opacity: 0.3; cursor: not-allowed; }
+  .submit-appt { width: 100%; background: linear-gradient(135deg, #1D9E75, #0F6E56); border: none; color: white; padding: 0.9rem; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.75rem; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
+  .submit-appt:hover { opacity: 0.88; }
+  .upcoming-card { background: rgba(26,45,74,0.5); border: 1px solid rgba(255,255,255,0.07); border-radius: 24px; padding: 2rem; }
+  .upcoming-card h3 { font-size: 1.15rem; color: white; margin-bottom: 0.3rem; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+  .upcoming-card .fc-sub { font-size: 0.82rem; color: rgba(232,237,245,0.45); margin-bottom: 1.75rem; }
+  .appt-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 1rem; }
+  .appt-date { text-align: center; background: rgba(29,158,117,0.12); border-radius: 10px; padding: 0.5rem 0.75rem; flex-shrink: 0; }
+  .appt-day { font-size: 1.3rem; font-weight: 700; color: white; line-height: 1; }
+  .appt-month { font-size: 0.65rem; color: #1D9E75; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .appt-details { flex: 1; }
+  .appt-doctor { font-size: 0.9rem; font-weight: 600; color: white; }
+  .appt-spec { font-size: 0.78rem; color: rgba(232,237,245,0.5); }
+  .appt-time { font-size: 0.78rem; color: rgba(232,237,245,0.5); margin-top: 2px; }
+  .appt-badge { padding: 0.25rem 0.65rem; border-radius: 50px; font-size: 0.7rem; font-weight: 600; }
+  .badge-confirmed { background: rgba(29,158,117,0.15); color: #1D9E75; border: 1px solid rgba(29,158,117,0.3); }
+  .badge-pending { background: rgba(186,117,23,0.15); color: #BA7517; border: 1px solid rgba(186,117,23,0.3); }
+  .health-summary { margin-top: 1.5rem; }
+  .hs-title { font-size: 0.85rem; font-weight: 600; color: rgba(232,237,245,0.6); margin-bottom: 0.75rem; }
+  .hs-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .hs-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.65rem; }
+  .hs-val { font-size: 1rem; font-weight: 600; color: white; }
+  .hs-lbl { font-size: 0.68rem; color: rgba(232,237,245,0.4); }
+  .hs-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 0.4rem; overflow: hidden; }
+  .hs-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #1D9E75, #378ADD); }
+
+  /* FOOTER */
+  footer { padding: 2rem 3rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; }
+  footer p { font-size: 0.8rem; color: rgba(232,237,245,0.35); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: 0.8rem; color: rgba(232,237,245,0.35); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: #1D9E75; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: rgba(26,45,74,0.95); border: 1px solid rgba(29,158,117,0.4); border-radius: 12px; padding: 1rem 1.5rem; color: white; font-size: 0.88rem; z-index: 200; transform: translateY(100px); opacity: 0; transition: all 0.4s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="dot">M+</div>
+    <span>MediCore AI</span>
+  </div>
+  <div class="nav-links">
+    <a class="active" onclick="showPage('home')">Home</a>
+    <a onclick="showPage('assistant')">AI Assistant</a>
+    <a onclick="showPage('doctors')">Doctors</a>
+    <a onclick="showPage('appointments')">Appointments</a>
+  </div>
+  <button class="nav-cta" onclick="showPage('appointments')">Book Appointment</button>
+</nav>
+
+<!-- PAGE 1: HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🟢 AI System Active — 24/7</div>
+      <h1>Your <em>Intelligent</em> Health<br>Companion</h1>
+      <p>Advanced AI diagnostics, world-class physicians, and seamless appointment scheduling — all unified in one elegant platform.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('assistant')">Talk to AI Doctor →</button>
+        <button class="btn-outline" onclick="showPage('appointments')">Schedule Visit</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Patients Served</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">98.7%</div>
+          <div class="stat-label">Accuracy Rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">240+</div>
+          <div class="stat-label">Specialists</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">Dr. MediCore AI</div>
+            <div class="ai-status">● Online — Analyzing</div>
+          </div>
+        </div>
+        <div class="chat-bubble user">I've had a headache and fatigue for 3 days</div>
+        <div class="chat-bubble">Based on your symptoms, this could indicate tension headaches or early viral infection. Let me check your recent vitals...</div>
+        <div class="typing"><span></span><span></span><span></span></div>
+        <div class="vital-row">
+          <div class="vital"><div class="vital-val">120/80</div><div class="vital-lbl">Blood Pressure</div></div>
+          <div class="vital"><div class="vital-val">98.4°</div><div class="vital-lbl">Temperature</div></div>
+          <div class="vital"><div class="vital-val">72 bpm</div><div class="vital-lbl">Heart Rate</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-tag">Our Capabilities</div>
+    <h2>Healthcare Reimagined<br>with Artificial Intelligence</h2>
+    <p class="section-sub">MediCore AI combines clinical expertise with machine learning to deliver faster, more accurate, and compassionate care.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(29,158,117,0.12);">🩺</div>
+        <h3>AI Symptom Analysis</h3>
+        <p>Our trained model evaluates over 10,000 symptom patterns across 900+ conditions with physician-grade precision.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(55,138,221,0.12);">📅</div>
+        <h3>Smart Scheduling</h3>
+        <p>AI matches you with the right specialist based on your symptoms, insurance, and availability — instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(186,117,23,0.12);">💊</div>
+        <h3>Medication Tracker</h3>
+        <p>Personalized medication reminders, interaction warnings, and refill notifications keep you on track.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(216,90,48,0.12);">🔬</div>
+        <h3>Lab Result Insights</h3>
+        <p>Upload test results and get plain-language explanations with trend analysis and follow-up recommendations.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(99,56,6,0.12);">🛡️</div>
+        <h3>Privacy First</h3>
+        <p>HIPAA-compliant infrastructure with end-to-end encryption ensures your health data stays yours.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(29,158,117,0.12);">🌐</div>
+        <h3>Telemedicine Ready</h3>
+        <p>Seamless video consultations with board-certified physicians, available in under 10 minutes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: AI ASSISTANT -->
+<div id="page-assistant" class="page">
+  <div class="ai-page">
+    <h2>AI Medical Assistant</h2>
+    <p class="subtitle">Describe your symptoms, ask health questions, or get medication advice. Available 24/7.</p>
+    <div class="quick-prompts">
+      <button class="quick-btn" onclick="sendQuick('What are symptoms of dehydration?')">💧 Dehydration symptoms</button>
+      <button class="quick-btn" onclick="sendQuick('I have chest pain and shortness of breath')">🫀 Chest discomfort</button>
+      <button class="quick-btn" onclick="sendQuick('Can I take ibuprofen with blood pressure medication?')">💊 Drug interactions</button>
+      <button class="quick-btn" onclick="sendQuick('What should I do for a fever of 101°F?')">🌡️ Managing fever</button>
+      <button class="quick-btn" onclick="sendQuick('I need to book an appointment')">📅 Book appointment</button>
+    </div>
+    <div class="chat-container">
+      <div class="chat-topbar">
+        <div class="ai-dot"></div>
+        <div class="chat-topbar-info">
+          <h3>Dr. MediCore — AI Medical Advisor</h3>
+          <p>Clinical AI · Trained on 50M+ medical records · Not a substitute for emergency care</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-bubble">Hello! I'm Dr. MediCore, your AI health companion. I can help analyze symptoms, answer medical questions, explain lab results, or help you find the right specialist. How are you feeling today? 🩺</div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="Describe your symptoms or ask a health question..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+        <button class="send-btn" onclick="sendChat()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ai-capabilities">
+      <div class="cap-card">
+        <div class="cap-icon">🔍</div>
+        <h4>Symptom Analysis</h4>
+        <p>Evaluate and triage health concerns</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">📊</div>
+        <h4>Risk Assessment</h4>
+        <p>Identify potential health risks early</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🔗</div>
+        <h4>Doctor Referral</h4>
+        <p>Connect with the right specialist</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: DOCTORS -->
+<div id="page-doctors" class="page">
+  <div class="doctors-page">
+    <h2>Our Medical Specialists</h2>
+    <p style="color:rgba(232,237,245,0.5);font-size:0.95rem;margin-bottom:0;">Board-certified physicians with AI-enhanced diagnostic tools.</p>
+    <div class="page-filter">
+      <button class="filter-btn active" onclick="filterDoc(this,'All')">All Specialists</button>
+      <button class="filter-btn" onclick="filterDoc(this,'Cardiology')">Cardiology</button>
+      <button class="filter-btn" onclick="filterDoc(this,'Neurology')">Neurology</button>
+      <button class="filter-btn" onclick="filterDoc(this,'Pediatrics')">Pediatrics</button>
+      <button class="filter-btn" onclick="filterDoc(this,'Dermatology')">Dermatology</button>
+      <button class="filter-btn" onclick="filterDoc(this,'Orthopedics')">Orthopedics</button>
+    </div>
+    <div class="doctors-grid" id="doctorsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: APPOINTMENTS -->
+<div id="page-appointments" class="page">
+  <div class="appt-page">
+    <h2 style="grid-column:1/-1;">Schedule an Appointment</h2>
+    <div class="form-card">
+      <h3>Book Your Visit</h3>
+      <p class="fc-sub">Fill in your details and we'll confirm within minutes.</p>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" placeholder="Enter your full name" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" placeholder="+1 (555) 000-0000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Select Specialist</label>
+        <select>
+          <option value="">Choose a department</option>
+          <option>Cardiology — Dr. Sarah Chen</option>
+          <option>Neurology — Dr. James Wilson</option>
+          <option>Pediatrics — Dr. Maria Santos</option>
+          <option>Dermatology — Dr. Aiden Park</option>
+          <option>Orthopedics — Dr. Rachel Kim</option>
+          <option>General Practice — Dr. Michael Torres</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preferred Date</label>
+          <input type="date" />
+        </div>
+        <div class="form-group">
+          <label>Visit Type</label>
+          <select>
+            <option>In-Person</option>
+            <option>Video Consultation</option>
+            <option>Phone Call</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Available Time Slots</label>
+        <div class="time-slots">
+          <div class="time-slot" onclick="selectTime(this)">9:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">9:30 AM</div>
+          <div class="time-slot unavail">10:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">10:30 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">11:00 AM</div>
+          <div class="time-slot unavail">11:30 AM</div>
+          <div class="time-slot" onclick="selectTime(this)">2:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">2:30 PM</div>
+          <div class="time-slot" onclick="selectTime(this)">3:00 PM</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reason for Visit</label>
+        <textarea placeholder="Briefly describe your symptoms or concerns..." rows="3"></textarea>
+      </div>
+      <button class="submit-appt" onclick="bookAppointment()">Confirm Appointment →</button>
+    </div>
+
+    <div>
+      <div class="upcoming-card">
+        <h3>Upcoming Appointments</h3>
+        <p class="fc-sub">Your scheduled visits.</p>
+        <div class="appt-item">
+          <div class="appt-date"><div class="appt-day">28</div><div class="appt-month">May</div></div>
+          <div class="appt-details">
+            <div class="appt-doctor">Dr. Sarah Chen</div>
+            <div class="appt-spec">Cardiology · ECG Review</div>
+            <div class="appt-time">10:30 AM · In-Person</div>
+          </div>
+          <div class="appt-badge badge-confirmed">Confirmed</div>
+        </div>
+        <div class="appt-item">
+          <div class="appt-date"><div class="appt-day">03</div><div class="appt-month">Jun</div></div>
+          <div class="appt-details">
+            <div class="appt-doctor">Dr. James Wilson</div>
+            <div class="appt-spec">Neurology · Follow-up</div>
+            <div class="appt-time">2:00 PM · Video Call</div>
+          </div>
+          <div class="appt-badge badge-pending">Pending</div>
+        </div>
+        <div class="appt-item">
+          <div class="appt-date"><div class="appt-day">15</div><div class="appt-month">Jun</div></div>
+          <div class="appt-details">
+            <div class="appt-doctor">Dr. Maria Santos</div>
+            <div class="appt-spec">Pediatrics · Annual Check</div>
+            <div class="appt-time">9:00 AM · In-Person</div>
+          </div>
+          <div class="appt-badge badge-confirmed">Confirmed</div>
+        </div>
+
+        <div class="health-summary">
+          <div class="hs-title">YOUR HEALTH OVERVIEW</div>
+          <div class="hs-items">
+            <div class="hs-item">
+              <div class="hs-val">Normal</div>
+              <div class="hs-lbl">Blood Pressure</div>
+              <div class="hs-bar"><div class="hs-fill" style="width:75%"></div></div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-val">98.7%</div>
+              <div class="hs-lbl">O₂ Saturation</div>
+              <div class="hs-bar"><div class="hs-fill" style="width:99%"></div></div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-val">72 BPM</div>
+              <div class="hs-lbl">Resting HR</div>
+              <div class="hs-bar"><div class="hs-fill" style="width:60%"></div></div>
+            </div>
+            <div class="hs-item">
+              <div class="hs-val">Good</div>
+              <div class="hs-lbl">Overall Score</div>
+              <div class="hs-bar"><div class="hs-fill" style="width:82%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 MediCore AI. Not a substitute for emergency medical care.</p>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Use</a>
+    <a href="#">HIPAA Compliance</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DOCTORS = [
+    { name: "Dr. Sarah Chen", spec: "Cardiology", exp: "14 years", rating: "4.9", tags: ["Heart Disease","ECG","Hypertension"], emoji: "👩‍⚕️" },
+    { name: "Dr. James Wilson", spec: "Neurology", exp: "11 years", rating: "4.8", tags: ["Migraines","Stroke","Epilepsy"], emoji: "👨‍⚕️" },
+    { name: "Dr. Maria Santos", spec: "Pediatrics", exp: "9 years", rating: "5.0", tags: ["Child Health","Vaccines","Growth"], emoji: "👩‍⚕️" },
+    { name: "Dr. Aiden Park", spec: "Dermatology", exp: "8 years", rating: "4.7", tags: ["Acne","Eczema","Skin Cancer"], emoji: "👨‍⚕️" },
+    { name: "Dr. Rachel Kim", spec: "Orthopedics", exp: "16 years", rating: "4.9", tags: ["Joints","Sports","Spine"], emoji: "👩‍⚕️" },
+    { name: "Dr. Michael Torres", spec: "General Practice", exp: "12 years", rating: "4.8", tags: ["Primary Care","Checkups","Diabetes"], emoji: "👨‍⚕️" },
+    { name: "Dr. Linda Osei", spec: "Pediatrics", exp: "7 years", rating: "4.6", tags: ["Newborns","Nutrition","ADHD"], emoji: "👩‍⚕️" },
+    { name: "Dr. Omar Faruq", spec: "Cardiology", exp: "18 years", rating: "5.0", tags: ["Arrhythmia","Surgery","Pacemakers"], emoji: "👨‍⚕️" },
+  ];
+
+  function renderDoctors(filter = 'All') {
+    const grid = document.getElementById('doctorsGrid');
+    const filtered = filter === 'All' ? DOCTORS : DOCTORS.filter(d => d.spec === filter);
+    grid.innerHTML = filtered.map(d => `
+      <div class="doctor-card">
+        <div class="doctor-photo">${d.emoji}</div>
+        <div class="doctor-name">${d.name}</div>
+        <div class="doctor-spec">${d.spec}</div>
+        <div class="doctor-rating">⭐ ${d.rating} · ${d.exp} experience</div>
+        <div class="doctor-tags">${d.tags.map(t => `<span class="dtag">${t}</span>`).join('')}</div>
+        <button class="book-btn" onclick="bookDoctor('${d.name}')">Book Appointment</button>
+      </div>
+    `).join('');
+  }
+
+  function filterDoc(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDoctors(cat);
+  }
+
+  function bookDoctor(name) {
+    showPage('appointments');
+    showToast(`Scheduling with ${name}. Please select a time slot.`);
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    const map = {home:0,assistant:1,doctors:2,appointments:3};
+    document.querySelectorAll('.nav-links a')[map[id]]?.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  const AI_RESPONSES = {
+    default: [
+      "Based on what you've described, I'd recommend monitoring those symptoms carefully. Could you tell me more about when they started and if anything makes them better or worse? 🩺",
+      "Thank you for sharing that. Your symptoms suggest we should run a few preliminary checks. I'd also recommend scheduling a consultation with one of our specialists. Shall I help you book an appointment?",
+      "I understand your concern. While I can offer guidance, it's important to have a qualified physician evaluate this in person. Let me help identify the right specialist for you.",
+      "That's a great question! Based on current clinical guidelines, I'd suggest hydrating well, resting, and monitoring your temperature. If symptoms persist beyond 48 hours, a visit with Dr. Chen or Dr. Torres would be advisable.",
+      "I've analyzed your symptoms. This pattern is consistent with a few possible conditions. I recommend a follow-up with our cardiology department — Dr. Sarah Chen has availability this week.",
+    ]
+  };
+
+  let msgCount = 0;
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    addMessage(msg, 'user');
+    input.value = '';
+    setTimeout(() => {
+      const resp = AI_RESPONSES.default[msgCount % AI_RESPONSES.default.length];
+      addMessage(resp, 'ai');
+      msgCount++;
+    }, 1200);
+  }
+
+  function sendQuick(text) {
+    showPage('assistant');
+    setTimeout(() => {
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }, 100);
+  }
+
+  function addMessage(text, type) {
+    const msgs = document.getElementById('chatMessages');
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const div = document.createElement('div');
+    div.className = `msg ${type}`;
+    if (type === 'ai') {
+      div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+    } else {
+      div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+    }
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  }
+
+  function selectTime(el) {
+    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function bookAppointment() {
+    showToast('✅ Appointment confirmed! Check your email for details.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  renderDoctors();
+</script>
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<script type="module">
+	import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+	createChat({
+		webhookUrl: 'https://muntaha446.app.n8n.cloud/webhook/7a17df0a-55ca-4da6-84cf-42d49c3d1bf6/chat'
+	});
+</script>
+</body>
+</html>
